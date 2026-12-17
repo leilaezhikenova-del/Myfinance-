@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мои финансы</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#1b2a29;--mut:#6b7c7a;--line:#dbe5e2;--acc:#0f766e;--exp:#b3412e;--inc:#0f766e;--warn:#fff3d6;--warnb:#e2b04a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a19;--card:#182625;--card:#182625;--ink:#e6f0ee;--mut:#8da3a0;--line:#26403d;--acc:#3cc2b2;--exp:#ef8a76;--inc:#3cc2b2;--warn:#3a3016;--warnb:#a07d26}}
+:root[data-theme="dark"]{--bg:#101a19;--card:#182625;--ink:#e6f0ee;--mut:#8da3a0;--line:#26403d;--acc:#3cc2b2;--exp:#ef8a76;--inc:#3cc2b2;--warn:#3a3016;--warnb:#a07d26}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0;font-weight:800}h2{font-size:16px;margin:0 0 10px;font-weight:800}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.mon{display:flex;align-items:center;gap:6px}.mon b{min-width:130px;text-align:center;text-transform:capitalize}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+[data-theme="dark"] .pri{color:#07201d}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.sum .card span{color:var(--mut);font-size:13px}.sum .card b{display:block;font-size:22px;font-weight:800;margin-top:2px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.col{display:grid;gap:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat{margin:10px 0}.cat .r{display:flex;justify-content:space-between;gap:8px}.cat small{color:var(--mut)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--acc)}.bar i.over{background:var(--exp)}
+.tx{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.tx:first-of-type{border-top:0}
+.tx div{flex:1;min-width:0}.tx small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .x{border:0;background:none;color:var(--mut);padding:4px 8px}
+.e{color:var(--exp)}.i{color:var(--inc)}
+.tip{background:var(--warn);border-left:4px solid var(--warnb);padding:9px 12px;border-radius:6px;margin:8px 0}
+.tip.ok{background:var(--bg);border-color:var(--acc)}
+.crow{display:grid;grid-template-columns:1fr 110px 34px;gap:6px;margin:6px 0}
+.empty{color:var(--mut);padding:8px 0}
+.hid{display:none}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.sum .card b{font-size:17px}.sum{gap:6px}.card{padding:11px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1>Мои финансы</h1>
+<div class="mon"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mlabel"></b><button id="next" aria-label="Следующий месяц">›</button></div>
+</div>
+<div class="sum">
+<div class="card"><span>Доходы</span><b class="i" id="sInc">0</b></div>
+<div class="card"><span>Расходы</span><b class="e" id="sExp">0</b></div>
+<div class="card"><span>Остаток</span><b id="sBal">0</b></div>
+</div>
+<div class="grid">
+<div class="col">
+<div class="card">
+<h2>Новая операция</h2>
+<div class="seg"><button id="tE" class="on">Расход</button><button id="tI">Доход</button></div>
+<label for="amt">Сумма, ₸</label><input id="amt" type="number" inputmode="decimal" min="0" placeholder="0">
+<div id="catWrap"><label for="cat">Категория</label><select id="cat"></select></div>
+<label for="dt">Дата</label><input id="dt" type="date">
+<label for="note">Заметка</label><input id="note" type="text" placeholder="Например: Магнум, зарплата">
+<p id="err" class="e hid" style="margin:8px 0 0"></p>
+<button class="pri" id="add" style="width:100%;margin-top:12px">Добавить</button>
+</div>
+<div class="card">
+<div class="top" style="margin:0 0 6px"><h2 style="margin:0">Категории и лимиты</h2><button id="editCats">Изменить</button></div>
+<div id="catEdit" class="hid"></div>
+<div id="catAdd" class="hid"><div class="crow"><input id="newName" placeholder="Новая категория"><input id="newLim" type="number" inputmode="decimal" placeholder="Лимит"><button class="pri" id="newBtn" aria-label="Добавить категорию">+</button></div><small style="color:var(--mut)">Лимит в месяц. 0 — без лимита.</small></div>
+</div>
+</div>
+<div class="col">
+<div class="card"><h2>Расходы по категориям</h2><div id="cats"></div></div>
+<div class="card"><h2>Как сэкономить</h2><div id="tips"></div></div>
+<div class="card"><h2>Операции за месяц</h2><div id="list"></div></div>
+</div>
+</div>
+</main>
+<script>
+(function(){
+var KEY="finance-v1",D={cats:[{n:"Дети",b:0},{n:"Продукты",b:0},{n:"Развлечения",b:0},{n:"Коммунальные расходы",b:0},{n:"Разное",b:0}],tx:[]};
+try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);if(p&&p.cats&&p.tx)D=p}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var today=new Date(),cur=new Date(today.getFullYear(),today.getMonth(),1),type="e",editing=false;
+var fmt=function(n){return Math.round(n).toLocaleString("ru-RU")+" ₸"};
+var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var ym=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+var iso=function(d){return ym(d)+"-"+String(d.getDate()).padStart(2,"0")};
+function monthTx(d){var k=ym(d);return D.tx.filter(function(t){return t.d.slice(0,7)===k})}
+function sum(a,t){return a.filter(function(x){return x.t===t}).reduce(function(s,x){return s+x.a},0)}
+function render(){
+$("mlabel").textContent=cur.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+var tx=monthTx(cur),inc=sum(tx,"i"),exp=sum(tx,"e");
+$("sInc").textContent=fmt(inc);$("sExp").textContent=fmt(exp);$("sBal").textContent=fmt(inc-exp);
+$("sBal").className=inc-exp<0?"e":"";
+var sel=$("cat"),old=sel.value;
+sel.innerHTML=D.cats.map(function(c){return"<option>"+esc(c.n)+"</option>"}).join("");
+if(old)sel.value=old;
+// categories
+var by={};tx.filter(function(x){return x.t==="e"}).forEach(function(x){by[x.c]=(by[x.c]||0)+x.a});
+var h="";D.cats.forEach(function(c){var v=by[c.n]||0,pc=exp?Math.round(v/exp*100):0,over=c.b>0&&v>c.b,w=c.b>0?Math.min(100,v/c.b*100):pc;
+h+='<div class="cat"><div class="r"><span>'+esc(c.n)+'</span><span><b class="'+(over?"e":"")+'">'+fmt(v)+'</b>'+(c.b>0?' <small>из '+fmt(c.b)+'</small>':' <small>'+pc+'%</small>')+'</span></div><div class="bar"><i class="'+(over?"over":"")+'" style="width:'+w+'%"></i></div></div>'});
+$("cats").innerHTML=h||'<div class="empty">Добавьте категории</div>';
+// list
+var l=tx.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.id-a.id});
+$("list").innerHTML=l.length?l.map(function(x){return'<div class="tx"><div><b>'+(x.t==="e"?esc(x.c):"Доход")+'</b><small>'+x.d.split("-").reverse().slice(0,2).join(".")+(x.m?" · "+esc(x.m):"")+'</small></div><b class="'+x.t+'">'+(x.t==="e"?"−":"+")+fmt(x.a)+'</b><button class="x" data-id="'+x.id+'" aria-label="Удалить операцию">✕</button></div>'}).join(""):'<div class="empty">В этом месяце операций пока нет. Добавьте первую слева.</div>';
+tips(tx,inc,exp,by);
+// edit panel
+$("catEdit").classList.toggle("hid",!editing);$("catAdd").classList.toggle("hid",!editing);
+$("editCats").textContent=editing?"Готово":"Изменить";
+if(editing)$("catEdit").innerHTML=D.cats.map(function(c,i){return'<div class="crow"><input data-n="'+i+'" value="'+esc(c.n)+'" aria-label="Название"><input data-b="'+i+'" type="number" inputmode="decimal" value="'+(c.b||"")+'" placeholder="Лимит" aria-label="Лимит"><button data-del="'+i+'" aria-label="Удалить категорию"'+(c.n==="Разное"?" disabled":"")+'>🗑</button></div>'}).join("");
+}
+function tips(tx,inc,exp,by){
+var t=[],isCur=ym(cur)===ym(today);
+D.cats.forEach(function(c){var v=by[c.n]||0;if(c.b>0&&v>c.b)t.push("«"+c.n+"»: лимит превышен на "+fmt(v-c.b)+". Отложите необязательные покупки в этой категории до конца месяца.");else if(c.b>0&&v>c.b*0.8)t.push("«"+c.n+"»: израсходовано "+Math.round(v/c.b*100)+"% лимита.")});
+if(exp>0){D.cats.forEach(function(c){var sh=(by[c.n]||0)/exp;if(sh>0.35&&c.n!=="Коммунальные расходы"&&exp>0&&Object.keys(by).length>1)t.push("«"+c.n+"» — "+Math.round(sh*100)+"% всех расходов. Здесь самый большой потенциал для экономии.")})}
+var pd=new Date(cur.getFullYear(),cur.getMonth()-1,1),pt=monthTx(pd),pe=sum(pt,"e");
+if(pe>0&&exp>0&&!isCur){if(exp>pe*1.15)t.push("Расходы выросли на "+Math.round((exp/pe-1)*100)+"% по сравнению с прошлым месяцем.")}
+if(isCur&&exp>0){var day=today.getDate(),dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),f=exp/day*dim;
+t.push("При текущем темпе к концу месяца расходы составят около "+fmt(f)+(inc>0&&f>inc?" — это больше доходов за месяц.":"."))}
+if(inc>0&&exp>0&&(inc-exp)/inc<0.1)t.push("Вы откладываете меньше 10% дохода. Хороший ориентир — 10–20%: переведите эту сумму на накопления сразу после получения дохода.");
+var mi=by["Разное"]||0;if(exp>0&&mi/exp>0.2)t.push("«Разное» занимает "+Math.round(mi/exp*100)+"% расходов. Разнесите эти траты по конкретным категориям, чтобы видеть, куда уходят деньги.");
+if(!D.cats.some(function(c){return c.b>0}))t.push("Задайте месячные лимиты в блоке «Категории и лимиты» — приложение будет предупреждать, когда вы к ним приближаетесь.");
+$("tips").innerHTML=exp===0&&inc===0&&!t.length?'<div class="empty">Добавьте операции, и здесь появятся советы.</div>':t.length?t.map(function(x){return'<div class="tip">'+esc(x)+'</div>'}).join(""):'<div class="tip ok">Всё в порядке: лимиты не превышены, расходы стабильны.</div>';
+}
+function setType(t){type=t;$("tE").classList.toggle("on",t==="e");$("tI").classList.toggle("on",t==="i");$("catWrap").classList.toggle("hid",t==="i")}
+$("tE").onclick=function(){setType("e")};$("tI").onclick=function(){setType("i")};
+$("dt").value=iso(today);
+$("add").onclick=function(){
+var a=parseFloat($("amt").value),er=$("err");
+if(!(a>0)){er.textContent="Введите сумму больше нуля.";er.classList.remove("hid");$("amt").focus();return}
+if(type==="e"&&!D.cats.length){er.textContent="Сначала добавьте категорию.";er.classList.remove("hid");return}
+er.classList.add("hid");
+var d=$("dt").value||iso(today);
+D.tx.push({id:Date.now(),t:type,a:a,c:type==="e"?$("cat").value:"",d:d,m:$("note").value.trim()});
+save();$("amt").value="";$("note").value="";
+var p=d.split("-");cur=new Date(+p[0],+p[1]-1,1);render();$("amt").focus();
+};
+$("amt").addEventListener("keydown",function(e){if(e.key==="Enter")$("add").click()});
+$("list").onclick=function(e){var id=e.target.getAttribute("data-id");if(id){D.tx=D.tx.filter(function(x){return String(x.id)!==id});save();render()}};
+$("prev").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
+$("next").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+$("editCats").onclick=function(){editing=!editing;render()};
+$("catEdit").addEventListener("change",function(e){
+var t=e.target,n=t.getAttribute("data-n"),b=t.getAttribute("data-b");
+if(n!==null){var nm=t.value.trim(),old=D.cats[n].n;
+if(!nm||D.cats.some(function(c,i){return i!=n&&c.n===nm})){t.value=old;return}
+D.tx.forEach(function(x){if(x.c===old)x.c=nm});D.cats[n].n=nm}
+if(b!==null)D.cats[b].b=Math.max(0,parseFloat(t.value)||0);
+save();render()});
+$("catEdit").addEventListener("click",function(e){
+var i=e.target.getAttribute("data-del");if(i===null)return;
+var old=D.cats[i].n;D.cats.splice(i,1);
+if(!D.cats.some(function(c){return c.n==="Разное"}))D.cats.push({n:"Разное",b:0});
+D.tx.forEach(function(x){if(x.t==="e"&&x.c===old)x.c="Разное"});
+save();render()});
+$("newBtn").onclick=function(){
+var nm=$("newName").value.trim();if(!nm||D.cats.some(function(c){return c.n===nm}))return;
+D.cats.push({n:nm,b:Math.max(0,parseFloat($("newLim").value)||0)});
+$("newName").value="";$("newLim").value="";save();render()};
+render();
+})();
+</script>
+</body>
+</html>
